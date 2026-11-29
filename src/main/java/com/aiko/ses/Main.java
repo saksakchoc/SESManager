@@ -281,7 +281,9 @@ public class Main {
                             return new EngineerSelectionResult(NavigationResult.PROJECT_DETAIL, selectedEngineer);
                         }
                         NavigationResult navigationResult = displayEngineerDetails(selectedEngineer, NavigationResult.ENGINEER_LIST);
-                        return new EngineerSelectionResult(navigationResult, null);
+                        if (navigationResult == NavigationResult.MAIN_MENU) {
+                            return new EngineerSelectionResult(navigationResult, null);
+                        }
                     } catch (IllegalArgumentException e) {
                         System.out.println("行番号(1～" + engineerListSize + "の整数、またはM/Bを入力してください");
                     }
@@ -318,7 +320,7 @@ public class Main {
                         }
                         NavigationResult navigationResult = displayEngineerDetails(engineer, NavigationResult.SEARCH_ENGINEER);
                         if (navigationResult == NavigationResult.MAIN_MENU) {
-                            return new EngineerSelectionResult (navigationResult, null);
+                            return new EngineerSelectionResult(navigationResult, null);
                         }
                         break;
 
@@ -954,6 +956,8 @@ public class Main {
             System.out.println("***************************");
             System.out.println();
 
+            Engineer engineer;
+
             String input = scanner.nextLine();
             switch (input) {
                 case "M":
@@ -965,9 +969,18 @@ public class Main {
                     if (engineerSelectionResult.navigationResult == NavigationResult.MAIN_MENU) {
                         return NavigationResult.MAIN_MENU;
                     }
-                    System.out.println("エンジニアはこちら" + engineerSelectionResult.engineer);
-                    break;
+                    engineer = engineerSelectionResult.engineer;
+                    if (engineer != null) {
+                        System.out.println("エンジニアはこちら" + engineerSelectionResult.engineer);
+                        break;
+                    }
+                    // engineerがnull = 検索機能->Bで戻ってきたので、もう一度案件詳細画面を表示
+                    continue;
+                default:
+                    System.out.println("M / B / S のいずれかを入力してください");
+                    continue;
             }
+            System.out.println("ここに、アサインメイン機能を実装します");
         }
     }
     private static boolean askForConfirmation() {
