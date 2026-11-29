@@ -57,14 +57,6 @@ public class Main {
                 break;
             case "4": mainFeatureController(NavigationResult.SEARCH_PROJECT);
                 break;
-            case "S":
-                System.out.println("デバッグ用隠し機能です");
-                engineerStore.createEngineer("あいこ", 45, "Java");
-                engineerStore.createEngineer("太郎", 100, "Java", "SQL", "python");
-                System.out.println("エンジニアを2名登録しました");
-                projectStore.createProject("A社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"));
-                projectStore.createProject("B社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"), "python");
-                System.out.println("案件を2件登録しました");
             default:
                 System.out.println();
                 System.out.println("***************************");
