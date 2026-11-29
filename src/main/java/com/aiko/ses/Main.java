@@ -63,7 +63,7 @@ public class Main {
                 engineerStore.createEngineer("太郎", 100, "Java", "SQL", "python");
                 System.out.println("エンジニアを2名登録しました");
                 projectStore.createProject("A社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"));
-                projectStore.createProject("B社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"));
+                projectStore.createProject("B社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"), "python");
                 System.out.println("案件を2件登録しました");
             default:
                 System.out.println();
@@ -277,7 +277,6 @@ public class Main {
                         }
                         Engineer selectedEngineer = engineers.get(rowNumber - 1);
                         if (forAssignment) {
-                            System.out.println("アサイン機能を呼び出すためにreturnします");
                             return new EngineerSelectionResult(NavigationResult.PROJECT_DETAIL, selectedEngineer);
                         }
                         NavigationResult navigationResult = displayEngineerDetails(selectedEngineer, NavigationResult.ENGINEER_LIST);
@@ -971,7 +970,6 @@ public class Main {
                     }
                     engineer = engineerSelectionResult.engineer;
                     if (engineer != null) {
-                        System.out.println("エンジニアはこちら" + engineerSelectionResult.engineer);
                         break;
                     }
                     // engineerがnull = 検索機能->Bで戻ってきたので、もう一度案件詳細画面を表示
@@ -980,7 +978,15 @@ public class Main {
                     System.out.println("M / B / A のいずれかを入力してください");
                     continue;
             }
-            System.out.println("ここに、アサインメイン機能を実装します");
+            boolean canAssign = assignService.canAssign(engineer, project);
+            boolean isAssigned = false;
+            if (canAssign) {
+                isAssigned = assignService.executeAssign(engineer, project);
+            }
+            if (!canAssign || isAssigned) {
+                System.out.println("アサイン条件を満たしていません");
+            }
+            // アサインが成功しても失敗しても、案件詳細に戻る
         }
     }
     private static boolean askForConfirmation() {
