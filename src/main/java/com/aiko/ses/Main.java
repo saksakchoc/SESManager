@@ -57,6 +57,14 @@ public class Main {
                 break;
             case "4": mainFeatureController(NavigationResult.SEARCH_PROJECT);
                 break;
+            case "S":
+                System.out.println("デバッグ用隠し機能です");
+                engineerStore.createEngineer("あいこ", 45, "Java");
+                engineerStore.createEngineer("太郎", 100, "Java", "SQL", "python");
+                System.out.println("エンジニアを2名登録しました");
+                projectStore.createProject("A社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"));
+                projectStore.createProject("B社基幹システム改修", 40, 60, LocalDate.parse("2026-04-01"), LocalDate.parse("2027-03-31"));
+                System.out.println("案件を2件登録しました");
             default:
                 System.out.println();
                 System.out.println("***************************");
@@ -80,7 +88,7 @@ public class Main {
                     nextFeaturePage = registerEngineer();
                     break;
                 case SEARCH_ENGINEER:
-                    nextFeaturePage = searchEngineerScreen(false).navigationResult;
+                    nextFeaturePage = searchEngineerScreen(false, NavigationResult.MAIN_MENU).navigationResult;
                     break;
                 case PROJECT_LIST:
                     nextFeaturePage = displayProjectListScreen(projectStore.getProjects());
@@ -199,14 +207,20 @@ public class Main {
             return NavigationResult.REGISTER_ENGINEER;
         }
     }
-    private static EngineerSelectionResult searchEngineerScreen(boolean forAssignment) {
-        System.out.println("======== エンジニア検索画面 ========");
+    private static EngineerSelectionResult searchEngineerScreen(boolean forAssignment, NavigationResult backDestinationNavigation) {
+        String backDestinationNavigationStr;
+        switch (backDestinationNavigation){
+            case PROJECT_DETAIL -> backDestinationNavigationStr = "案件詳細画面";
+            case MAIN_MENU -> backDestinationNavigationStr = "メインメニュー";
+            default -> backDestinationNavigationStr = "呼び出し元画面";
+        }
+
         while(true) {
-            NavigationResult navigationResult;
+            System.out.println("======== エンジニア検索画面 ========");
             EngineerSelectionResult engineerSelectionResult;
             System.out.println("検索方法を指定してください。");
             System.out.println("1-> 特殊検索条件指定 / 2-> ID検索 / 3-> 全件表示");
-            System.out.println("通常メニュー: M-> メインメニュー / B-> メインメニュー");
+            System.out.println("通常メニュー: M-> メインメニュー / B-> " + backDestinationNavigationStr);
             String input = scanner.nextLine();
             switch (input) {
                 case "1":
@@ -218,23 +232,18 @@ public class Main {
                 case "3":
                     engineerSelectionResult = displayEngineerListScreen(engineerStore.getEngineers(), forAssignment);
                     break;
-                case "M":
                 case "B":
-                    // MかBが入力されたらメインメニューに戻る
+                    return new EngineerSelectionResult(backDestinationNavigation, null);
+                case "M":
+                    // Mが入力されたらメインメニューに戻る
                     return new EngineerSelectionResult(NavigationResult.MAIN_MENU, null);
                 default:
                     System.out.println("1 / 2 / 3 のいずれかを入力してください。");
                     continue;
             }
-            Engineer engineer = engineerSelectionResult.engineer;
-            // アサイン機能から来た場合
-            navigationResult = engineerSelectionResult.navigationResult;
+            NavigationResult navigationResult = engineerSelectionResult.navigationResult;
             if (navigationResult != NavigationResult.SEARCH_ENGINEER) {
-                if (forAssignment) {
-                    return new EngineerSelectionResult(NavigationResult.PROJECT_DETAIL, engineer);
-                } else {
-                    return new EngineerSelectionResult(navigationResult, null);
-                }
+                return engineerSelectionResult;
             }
         }
     }
@@ -256,9 +265,9 @@ public class Main {
             String input = scanner.nextLine();
             switch (input) {
                 case "M":
+                    // Mが入力されたらメインメニューに戻る
                     return new EngineerSelectionResult(NavigationResult.MAIN_MENU, null);
                 case "B":
-                    // MかBが入力されたらメインメニューに戻る
                     return new EngineerSelectionResult(NavigationResult.SEARCH_ENGINEER, null);
                 default:
                     try {
@@ -268,12 +277,11 @@ public class Main {
                         }
                         Engineer selectedEngineer = engineers.get(rowNumber - 1);
                         if (forAssignment) {
-                            return new EngineerSelectionResult(NavigationResult.SEARCH_ENGINEER, selectedEngineer);
+                            System.out.println("アサイン機能を呼び出すためにreturnします");
+                            return new EngineerSelectionResult(NavigationResult.PROJECT_DETAIL, selectedEngineer);
                         }
                         NavigationResult navigationResult = displayEngineerDetails(selectedEngineer, NavigationResult.ENGINEER_LIST);
-                        if (navigationResult != NavigationResult.ENGINEER_LIST) {
-                            return new EngineerSelectionResult(navigationResult, null);
-                        }
+                        return new EngineerSelectionResult(navigationResult, null);
                     } catch (IllegalArgumentException e) {
                         System.out.println("行番号(1～" + engineerListSize + "の整数、またはM/Bを入力してください");
                     }
@@ -306,7 +314,7 @@ public class Main {
                             throw new IllegalArgumentException("入力されたIDに該当するエンジニアがいません。");
                         }
                         if (forAssignment) {
-                            return new EngineerSelectionResult(NavigationResult.SEARCH_ENGINEER, engineer);
+                            return new EngineerSelectionResult(NavigationResult.PROJECT_DETAIL, engineer);
                         }
                         NavigationResult navigationResult = displayEngineerDetails(engineer, NavigationResult.SEARCH_ENGINEER);
                         if (navigationResult == NavigationResult.MAIN_MENU) {
@@ -953,7 +961,11 @@ public class Main {
                 case "B":
                     return backDestinationNavigation;
                 case "A":
-                    searchEngineerScreen(true);
+                    EngineerSelectionResult engineerSelectionResult = searchEngineerScreen(true, NavigationResult.PROJECT_DETAIL);
+                    if (engineerSelectionResult.navigationResult == NavigationResult.MAIN_MENU) {
+                        return NavigationResult.MAIN_MENU;
+                    }
+                    System.out.println("エンジニアはこちら" + engineerSelectionResult.engineer);
                     break;
             }
         }
@@ -967,7 +979,7 @@ public class Main {
             System.out.println("***************************");
             System.out.println();
 
-            String input = scanner.nextLine(); // skillの登録時にinputっていう変数定義しちゃってるからここで使えないのなんか気持ち悪い
+            String input = scanner.nextLine();
             switch (input) {
                 case "Y":
                     // Yが入力されたらtrueを返す
