@@ -977,7 +977,7 @@ public class Main {
                     // engineerがnull = 検索機能->Bで戻ってきたので、もう一度案件詳細画面を表示
                     continue;
                 default:
-                    System.out.println("M / B / S のいずれかを入力してください");
+                    System.out.println("M / B / A のいずれかを入力してください");
                     continue;
             }
             System.out.println("ここに、アサインメイン機能を実装します");
