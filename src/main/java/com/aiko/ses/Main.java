@@ -980,10 +980,20 @@ public class Main {
             }
             boolean canAssign = assignService.canAssign(engineer, project);
             boolean isAssigned = false;
+
             if (canAssign) {
-                isAssigned = assignService.executeAssign(engineer, project);
+                System.out.println("エンジニア名: " + engineer.getName());
+                System.out.println("案件名: " + project.getName());
+
+                System.out.println("アサイン処理を実施してよろしいですか？");
+
+                if (askForConfirmation()) {
+                    isAssigned = assignService.executeAssign(engineer, project);
+                } else {
+                    System.out.println("処理をキャンセルしました");
+                }
             }
-            if (!canAssign || isAssigned) {
+            if (!canAssign || !isAssigned) {
                 System.out.println("アサイン条件を満たしていません");
             }
             // アサインが成功しても失敗しても、案件詳細に戻る
