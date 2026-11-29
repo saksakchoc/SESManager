@@ -982,7 +982,7 @@ public class Main {
                 if (askForConfirmation()) {
                     isAssigned = assignService.executeAssign(engineer, project);
                 } else {
-                    System.out.println("処理をキャンセルしました");
+                    continue;
                 }
             }
             if (!canAssign || !isAssigned) {
